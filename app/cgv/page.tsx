@@ -10,7 +10,7 @@ export default function Page() {
     <Juridique titre="Conditions générales de vente" maj="7 décembre 2026">
       <h2>1. Objet</h2>
       <p>
-        Les présentes conditions encadrent la vente de l'abonnement Panier Perdu, édité par {e.nomPrenom} ({e.nomCommercial}), SIRET {e.siret}, ci-après « l'éditeur ». Panier Perdu relance automatiquement, par deux emails, les clients d'une boutique WooCommerce qui ont abandonné
+        Les présentes conditions encadrent la vente de l'abonnement Panier Perdu, édité par {e.nomPrenom} ({e.nomCommercial}), SIREN {e.siren}, ci-après « l'éditeur ». Panier Perdu relance automatiquement, par deux emails, les clients d'une boutique WooCommerce qui ont abandonné
         leur panier, propose un code de réduction facultatif sur la seconde relance et affiche le chiffre d'affaires récupéré.
       </p>
       <p>Le service est destiné aux professionnels exploitant une boutique en ligne.</p>

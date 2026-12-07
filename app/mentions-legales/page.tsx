@@ -12,7 +12,7 @@ export default function Page() {
       <p>
         {e.nomPrenom}, {e.forme}, exerçant sous le nom commercial {e.nomCommercial}.<br />
         Adresse : {e.adresse}<br />
-        SIRET : {e.siret}<br />
+        SIREN : {e.siren}<br />
         Immatriculation : {e.rcs}<br />
         TVA intracommunautaire : {e.tva}<br />
         Contact : {SITE.contact}
