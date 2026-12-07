@@ -2,7 +2,7 @@
 // Les champs entre crochets sont à compléter avec ton Kbis avant la mise en vente.
 export const SITE = {
   nom: "Panier Perdu",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://panier-perdu.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL || "https://panier-perdu-lime-seven.vercel.app",
   promesse: "Récupère les paniers abandonnés de ta boutique WooCommerce.",
   description:
     "Deux relances automatiques, écrites et personnalisées, pour les petites boutiques WooCommerce. 29 € par mois, relances illimitées, sans engagement.",
