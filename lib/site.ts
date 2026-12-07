@@ -6,7 +6,7 @@ export const SITE = {
   promesse: "Récupère les paniers abandonnés de ta boutique WooCommerce.",
   description:
     "Deux relances automatiques, écrites et personnalisées, pour les petites boutiques WooCommerce. 29 € par mois, relances illimitées, sans engagement.",
-  contact: "[EMAIL DE CONTACT]",
+  contact: "fasthotloc@gmail.com",
   editeur: {
     nomCommercial: "FASTHOTLOC45.com",
     forme: "Entrepreneur individuel (micro-entreprise)",
