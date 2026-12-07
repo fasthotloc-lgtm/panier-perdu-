@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+@theme {
+  --color-papier: #f5f1e8;
+  --color-carte: #fbf9f4;
+  --color-encre: #1c1b19;
+  --color-gris: #6b665c;
+  --color-trait: #d9d2c3;
+  --color-perte: #b4441f;
+  --color-gain: #1e6b47;
+  --font-sans: var(--font-archivo), system-ui, sans-serif;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
+}
+
+html {
+  background: var(--color-papier);
+  color: var(--color-encre);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+.titre {
+  font-variation-settings: "wdth" 72;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+
+/* Ligne de ticket de caisse : libellé ……… montant */
+.ligne {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.ligne::after {
+  content: "";
+  order: 1;
+  flex: 1;
+  border-bottom: 2px dotted var(--color-trait);
+  transform: translateY(-0.3em);
+}
+.ligne > :last-child {
+  order: 2;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ticket {
+  background: var(--color-carte);
+  border: 1px solid var(--color-trait);
+  border-radius: 4px;
+  /* Bord dentelé du ticket */
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  padding-bottom: 1.5rem;
+}
+
+.flou {
+  filter: blur(4px);
+  user-select: none;
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-gain);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .apparait {
+    animation: apparait 0.25s ease-out;
+  }
+  @keyframes apparait {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+}
