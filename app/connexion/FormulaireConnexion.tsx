@@ -6,11 +6,13 @@ import { supabaseNavigateur } from "@/lib/supabase/navigateur";
 export default function FormulaireConnexion() {
   const [email, setEmail] = useState("");
   const [etat, setEtat] = useState<"repos" | "envoi" | "envoye" | "erreur">("repos");
+  const [detail, setDetail] = useState("Vérifie l'adresse email, puis réessaie.");
 
   const envoyer = async (e: React.FormEvent) => {
     e.preventDefault();
     const propre = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(propre)) {
+      setDetail("Vérifie l'adresse email, puis réessaie.");
       setEtat("erreur");
       return;
     }
@@ -20,8 +22,22 @@ export default function FormulaireConnexion() {
         email: propre,
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
       });
-      setEtat(error ? "erreur" : "envoye");
+      if (error) {
+        const m = error.message.toLowerCase();
+        setDetail(
+          m.includes("not authorized")
+            ? "L'envoi d'emails n'est pas encore ouvert à cette adresse. Réessaie un peu plus tard."
+            : m.includes("rate limit") || error.status === 429
+              ? "Trop de demandes en peu de temps. Réessaie dans une heure."
+              : "Vérifie l'adresse email, puis réessaie.",
+        );
+        console.error("[connexion]", error.status, error.message);
+        setEtat("erreur");
+        return;
+      }
+      setEtat("envoye");
     } catch {
+      setDetail("Connexion impossible. Vérifie ton réseau, puis réessaie.");
       setEtat("erreur");
     }
   };
@@ -53,7 +69,7 @@ export default function FormulaireConnexion() {
       </label>
       {etat === "erreur" && (
         <p className="mt-2 text-sm text-perte" role="alert">
-          Vérifie l'adresse email, puis réessaie. Si ça persiste, écris à fasthotloc@gmail.com.
+          {detail} Si ça persiste, écris à fasthotloc@gmail.com.
         </p>
       )}
       <button
