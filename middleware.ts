@@ -1,12 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { SUPABASE_CLE_PUBLIQUE, SUPABASE_URL } from "@/lib/supabase/config";
 
 // Garde la session Supabase à jour sur l'espace client.
 export async function middleware(req: NextRequest) {
   let res = NextResponse.next({ request: req });
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const cle = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !cle) return res;
+  const url = SUPABASE_URL;
+  const cle = SUPABASE_CLE_PUBLIQUE;
 
   const sb = createServerClient(url, cle, {
     cookies: {

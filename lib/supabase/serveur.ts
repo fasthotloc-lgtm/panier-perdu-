@@ -2,8 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 
-const URL_SB = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const CLE_PUBLIQUE = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+import { SUPABASE_CLE_PUBLIQUE as CLE_PUBLIQUE, SUPABASE_URL as URL_SB } from "./config";
 
 export const supabaseConfigure = () => Boolean(URL_SB && CLE_PUBLIQUE);
 
