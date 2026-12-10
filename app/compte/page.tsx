@@ -1,0 +1,149 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { supabaseAdmin, supabaseConfigure, supabaseServeur } from "@/lib/supabase/serveur";
+import { euros } from "@/lib/estimation";
+import { SITE } from "@/lib/site";
+import { enregistrerBoutique } from "./actions";
+
+export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Mon espace", robots: { index: false } };
+
+export default async function Compte() {
+  if (!supabaseConfigure()) redirect("/connexion");
+  const sb = await supabaseServeur();
+  const { data } = await sb.auth.getUser();
+  const user = data.user;
+  if (!user?.email) redirect("/connexion");
+
+  // Rattache automatiquement l'abonnement payé avec cet email.
+  await supabaseAdmin()
+    ?.from("abonnements")
+    .update({ utilisateur: user.id })
+    .eq("email", user.email.toLowerCase())
+    .is("utilisateur", null);
+
+  const [{ data: abos }, { data: boutiques }] = await Promise.all([
+    sb.from("abonnements").select("formule, statut, boutique_url").order("cree_le", { ascending: false }).limit(1),
+    sb.from("boutiques").select("id, nom, url").limit(1),
+  ]);
+  const abo = abos?.[0];
+  const boutique = boutiques?.[0];
+
+  let recupere = 0;
+  let detectes = 0;
+  let relances = 0;
+  if (boutique) {
+    const { data: paniers } = await sb.from("paniers").select("statut, montant_recupere").eq("boutique", boutique.id);
+    for (const p of paniers ?? []) {
+      detectes++;
+      if (p.statut !== "en_attente") relances++;
+      if (p.statut === "recupere") recupere += Number(p.montant_recupere ?? 0);
+    }
+  }
+
+  return (
+    <main className="mx-auto max-w-xl px-5 py-8">
+      <header className="flex items-center justify-between">
+        <Link href="/" className="font-mono text-sm font-semibold">
+          PANIER<span className="text-perte">·</span>PERDU
+        </Link>
+        <form action="/auth/deconnexion" method="post">
+          <button className="py-2 text-sm text-gris underline-offset-4 hover:underline">Se déconnecter</button>
+        </form>
+      </header>
+
+      {!abo || abo.statut === "resilie" ? (
+        <section className="mt-8">
+          <h1 className="titre text-4xl">Aucun abonnement actif pour cet email.</h1>
+          <p className="mt-4 text-lg leading-snug">
+            Tu es connecté avec <strong>{user.email}</strong>. Si tu as payé avec une autre adresse, déconnecte-toi et
+            reconnecte-toi avec celle-ci. Un doute ? Écris à {SITE.contact}.
+          </p>
+          <Link href="/" className="mt-8 inline-block rounded-md bg-encre px-5 py-4 font-bold text-papier">
+            Calculer ce que ma boutique perd
+          </Link>
+        </section>
+      ) : !boutique ? (
+        <section className="mt-8">
+          <p className="font-mono text-xs uppercase tracking-widest text-gris">Étape 1 sur 2</p>
+          <h1 className="titre mt-3 text-4xl">Bienvenue. Présente-nous ta boutique.</h1>
+          <p className="mt-3 text-lg leading-snug">Ces deux informations servent à écrire tes relances à son nom.</p>
+          <form action={enregistrerBoutique} className="mt-6 space-y-4">
+            <label className="block">
+              <span className="text-sm font-semibold">Nom de la boutique</span>
+              <input
+                name="nom"
+                required
+                maxLength={80}
+                placeholder="ex. Atelier Lune"
+                className="mt-1 block w-full min-h-12 rounded-md border-2 border-trait bg-carte px-3 text-lg outline-none focus:border-encre"
+              />
+            </label>
+            <label className="block">
+              <span className="text-sm font-semibold">Adresse du site</span>
+              <input
+                name="url"
+                required
+                maxLength={200}
+                defaultValue={abo.boutique_url ?? ""}
+                inputMode="url"
+                placeholder="ex. atelierlune.fr"
+                className="mt-1 block w-full min-h-12 rounded-md border-2 border-trait bg-carte px-3 text-lg outline-none focus:border-encre"
+              />
+            </label>
+            <button className="w-full min-h-14 rounded-md bg-encre px-5 text-lg font-bold text-papier">Enregistrer ma boutique</button>
+          </form>
+        </section>
+      ) : (
+        <section className="mt-8">
+          <p className="font-mono text-xs uppercase tracking-widest text-gris">{boutique.url?.replace("https://", "")}</p>
+          <h1 className="titre mt-2 text-4xl">{boutique.nom}</h1>
+
+          <div className="ticket mt-6 p-5 text-[15px]">
+            <p className="font-mono text-xs uppercase tracking-widest text-gris">Ton compteur</p>
+            <div className="mt-3 space-y-2">
+              <div className="ligne"><span>Chiffre récupéré</span><span className="text-gain">{euros(recupere)}</span></div>
+              <div className="ligne"><span>Paniers abandonnés détectés</span><span>{detectes}</span></div>
+              <div className="ligne"><span>Clients relancés</span><span>{relances}</span></div>
+            </div>
+            {detectes === 0 && (
+              <p className="mt-4 text-sm text-gris leading-snug">
+                Le compteur démarrera dès que le module sera installé sur ta boutique.
+              </p>
+            )}
+          </div>
+
+          <h2 className="mt-8 font-bold text-lg">Mise en route</h2>
+          <ol className="mt-3 space-y-3 text-[15px]">
+            <Etape fait texte="Abonnement actif" detail={abo.formule === "annuel" ? "Formule annuelle" : "Formule mensuelle"} />
+            <Etape fait texte="Boutique enregistrée" detail={boutique.nom} />
+            <Etape fait={detectes > 0} texte="Module WooCommerce installé" detail="Tu le reçois par email sous 48 heures, avec un guide de 5 minutes." />
+            <Etape fait={relances > 0} texte="Première relance envoyée" detail="Elle part automatiquement au premier panier abandonné." />
+          </ol>
+          <p className="mt-8 text-sm text-gris">Une question, une résiliation ? Écris à {SITE.contact}.</p>
+        </section>
+      )}
+    </main>
+  );
+}
+
+function Etape({ fait, texte, detail }: { fait: boolean; texte: string; detail: string }) {
+  return (
+    <li className="flex gap-3">
+      <span
+        aria-hidden
+        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs ${
+          fait ? "border-gain bg-gain text-papier" : "border-trait"
+        }`}
+      >
+        {fait ? "✓" : ""}
+      </span>
+      <span>
+        <span className="font-semibold">{texte}</span>
+        <span className="sr-only">{fait ? " : fait" : " : à venir"}</span>
+        <span className="block text-gris leading-snug">{detail}</span>
+      </span>
+    </li>
+  );
+}

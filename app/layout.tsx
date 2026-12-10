@@ -32,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div className="flex-1">{children}</div>
         <footer className="border-t border-trait px-5 pt-6 pb-32 text-sm text-gris">
           <div className="mx-auto max-w-xl flex flex-wrap gap-x-5 gap-y-2">
+            <Link href="/compte" className="underline-offset-4 hover:underline">Mon espace</Link>
             <Link href="/mentions-legales" className="underline-offset-4 hover:underline">Mentions légales</Link>
             <Link href="/cgv" className="underline-offset-4 hover:underline">CGV</Link>
             <Link href="/confidentialite" className="underline-offset-4 hover:underline">Confidentialité</Link>

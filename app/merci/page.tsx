@@ -53,6 +53,10 @@ export default async function Merci({ searchParams }: { searchParams: Promise<{ 
         Engagement : ta boutique est branchée sous {GARANTIE.miseEnService} jours, sinon tu es remboursé d'office. Une question ? {SITE.contact}
       </p>
 
+      <Link href="/connexion" className="mt-6 inline-block w-full rounded-md bg-encre px-5 py-4 text-center font-bold text-papier">
+        Ouvrir mon espace
+      </Link>
+
       <h2 className="mt-10 text-xl font-bold">Ta séquence complète</h2>
       {[r.premiere, r.seconde].map((m, i) => (
         <article key={m.objet} className="mt-4 rounded-md border border-trait bg-carte">
