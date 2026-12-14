@@ -25,7 +25,7 @@ export async function supabaseServeur() {
 
 // Client administrateur, côté serveur uniquement (webhook, rattachement d'abonnement).
 export function supabaseAdmin() {
-  const secret = process.env.SUPABASE_SECRET_KEY;
+  const secret = process.env.SUPABASE_SECRET_KEY?.trim();
   if (!URL_SB || !secret) return null;
   return createClient(URL_SB, secret, { auth: { persistSession: false, autoRefreshToken: false } });
 }
