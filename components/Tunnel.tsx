@@ -362,8 +362,17 @@ function Paywall({ etat, annule, setPlan }: { etat: Etat; annule: boolean; setPl
       <h2 className="titre text-4xl">Ta séquence de relances est prête.</h2>
       {/* 2. Gain comparé au prix */}
       <p className="mt-3 text-lg leading-snug">
-        Elle peut te rapporter environ <strong className="text-gain">{euros(e.recupere)} par mois</strong>. Elle coûte{" "}
-        <strong>{PRIX.mensuel.montant} €</strong>.
+        {e.ratio >= 2 ? (
+          <>
+            Elle peut te rapporter environ <strong className="text-gain">{euros(e.recupere)} par mois</strong>, soit{" "}
+            <strong className="text-gain">{Math.floor(e.ratio)} fois</strong> son prix.
+          </>
+        ) : (
+          <>
+            <strong className="text-gain">Une seule vente récupérée par mois</strong> suffit à la payer. Le reste, c'est du chiffre
+            d'affaires en plus.
+          </>
+        )}
       </p>
 
       {/* 4. Garantie, visible sans défiler */}
