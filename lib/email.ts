@@ -31,11 +31,14 @@ const echapper = (s: string) =>
 function enHtml(texte: string, pied: string) {
   const paragraphes = texte
     .split(/\n{2,}/)
-    .map((p) =>
-      `<p style="margin:0 0 16px">${echapper(p)
-        .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#1c1b19;font-weight:bold">$1</a>')
-        .replace(/\n/g, "<br>")}</p>`,
-    )
+    .map((p) => {
+      // « Reprendre ma commande : https://… » devient un vrai bouton (une longue adresse brute fait « spam »).
+      const bouton = p.trim().match(/^([^\n:]{2,60}) : (https?:\/\/\S+)$/);
+      if (bouton) {
+        return `<p style="margin:24px 0"><a href="${echapper(bouton[2])}" style="display:inline-block;background:#1c1b19;color:#ffffff;text-decoration:none;font-weight:bold;padding:14px 22px;border-radius:6px">${echapper(bouton[1])}</a></p>`;
+      }
+      return `<p style="margin:0 0 16px">${echapper(p).replace(/\n/g, "<br>")}</p>`;
+    })
     .join("");
   return `<!doctype html><html><body style="margin:0;padding:24px;background:#ffffff;font-family:Helvetica,Arial,sans-serif;font-size:16px;line-height:1.5;color:#1c1b19"><div style="max-width:560px">${paragraphes}<p style="margin:32px 0 0;font-size:12px;color:#6b675f">${pied}</p></div></body></html>`;
 }
