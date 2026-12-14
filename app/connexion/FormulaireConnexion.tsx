@@ -29,7 +29,7 @@ export default function FormulaireConnexion() {
             ? "L'envoi d'emails n'est pas encore ouvert à cette adresse. Réessaie un peu plus tard."
             : m.includes("rate limit") || error.status === 429
               ? "Trop de demandes en peu de temps. Réessaie dans une heure."
-              : "Vérifie l'adresse email, puis réessaie.",
+              : `L'email n'a pas pu partir (détail : ${error.message}).`,
         );
         console.error("[connexion]", error.status, error.message);
         setEtat("erreur");
