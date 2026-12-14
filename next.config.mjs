@@ -6,6 +6,15 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Le module WooCommerce (et WordPress Playground) appelle l'API depuis d'autres domaines.
+        source: "/(api/woocommerce|panier-perdu-woocommerce.zip)",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "Content-Type, x-panier-perdu-cle" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },

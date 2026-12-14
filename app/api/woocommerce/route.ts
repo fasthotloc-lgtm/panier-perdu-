@@ -137,3 +137,7 @@ export async function POST(req: Request) {
 
   return reponse({ ok: false, erreur: "type_inconnu" }, 400);
 }
+
+export function OPTIONS() {
+  return new NextResponse(null, { status: 204 });
+}

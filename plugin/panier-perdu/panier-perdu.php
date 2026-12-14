@@ -3,7 +3,7 @@
  * Plugin Name:       Panier Perdu
  * Plugin URI:        https://panier-perdu-lime-seven.vercel.app
  * Description:       Détecte les paniers abandonnés de votre boutique WooCommerce et les transmet à Panier Perdu, qui relance vos clients automatiquement.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            Panier Perdu
@@ -40,8 +40,8 @@ function panier_perdu_envoyer( $donnees, $attendre = false ) {
 	return wp_remote_post(
 		PANIER_PERDU_API,
 		array(
-			'timeout'  => $attendre ? 15 : 3,
-			'blocking' => $attendre,
+			'timeout'  => $attendre ? 15 : 5,
+			'blocking' => true,
 			'headers'  => array(
 				'Content-Type'        => 'application/json',
 				'x-panier-perdu-cle'  => $cle,
