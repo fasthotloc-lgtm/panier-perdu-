@@ -5,6 +5,7 @@ import { supabaseAdmin, supabaseConfigure, supabaseServeur } from "@/lib/supabas
 import { euros } from "@/lib/estimation";
 import { SITE } from "@/lib/site";
 import { enregistrerBoutique } from "./actions";
+import CopierCle from "@/components/CopierCle";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Mon espace", robots: { index: false } };
@@ -25,7 +26,7 @@ export default async function Compte() {
 
   const [{ data: abos }, { data: boutiques }] = await Promise.all([
     sb.from("abonnements").select("formule, statut, boutique_url").order("cree_le", { ascending: false }).limit(1),
-    sb.from("boutiques").select("id, nom, url").limit(1),
+    sb.from("boutiques").select("id, nom, url, cle_connexion").limit(1),
   ]);
   const abo = abos?.[0];
   const boutique = boutiques?.[0];
@@ -114,11 +115,32 @@ export default async function Compte() {
             )}
           </div>
 
+          {detectes === 0 && (
+            <div className="mt-8 rounded-md border-2 border-encre bg-carte p-5">
+              <h2 className="font-bold text-lg">Installer le module sur ta boutique</h2>
+              <ol className="mt-3 list-decimal space-y-2 pl-5 text-[15px] leading-snug">
+                <li>
+                  <a href="/panier-perdu-woocommerce.zip" download className="font-semibold underline underline-offset-4">
+                    Télécharge le module
+                  </a>{" "}
+                  (fichier zip, ne l'ouvre pas).
+                </li>
+                <li>Dans WordPress : <strong>Extensions → Ajouter → Téléverser une extension</strong>, choisis le fichier, puis <strong>Activer</strong>.</li>
+                <li>Va dans <strong>WooCommerce → Panier Perdu</strong>.</li>
+                <li>Colle cette clé et touche <strong>Enregistrer et tester la connexion</strong> :</li>
+              </ol>
+              <CopierCle cle={boutique.cle_connexion} />
+              <p className="mt-3 text-sm text-gris leading-snug">
+                Garde cette clé pour toi : elle relie ta boutique à ton compte. Tu préfères qu'on l'installe ? Écris à {SITE.contact}.
+              </p>
+            </div>
+          )}
+
           <h2 className="mt-8 font-bold text-lg">Mise en route</h2>
           <ol className="mt-3 space-y-3 text-[15px]">
             <Etape fait texte="Abonnement actif" detail={abo.formule === "annuel" ? "Formule annuelle" : "Formule mensuelle"} />
             <Etape fait texte="Boutique enregistrée" detail={boutique.nom} />
-            <Etape fait={detectes > 0} texte="Module WooCommerce installé" detail="Tu le reçois par email sous 48 heures, avec un guide de 5 minutes." />
+            <Etape fait={detectes > 0} texte="Module WooCommerce installé" detail="5 minutes, en suivant les 4 étapes ci-dessus." />
             <Etape fait={relances > 0} texte="Première relance envoyée" detail="Elle part automatiquement au premier panier abandonné." />
           </ol>
           <p className="mt-8 text-sm text-gris">Une question, une résiliation ? Écris à {SITE.contact}.</p>
