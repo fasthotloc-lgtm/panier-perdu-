@@ -7,7 +7,7 @@ const nextConfig = {
     return [
       {
         // Le module WooCommerce (et WordPress Playground) appelle l'API depuis d'autres domaines.
-        source: "/(api/woocommerce|panier-perdu-woocommerce.zip)",
+        source: "/(api/woocommerce|panier-perdu-woocommerce.zip|boutique-test.json)",
         headers: [
           { key: "Access-Control-Allow-Origin", value: "*" },
           { key: "Access-Control-Allow-Methods", value: "GET, POST, OPTIONS" },

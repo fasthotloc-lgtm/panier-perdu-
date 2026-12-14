@@ -1,0 +1,31 @@
+{
+ "landingPage": "/wp-admin/admin.php?page=panier-perdu",
+ "preferredVersions": {
+  "php": "8.2",
+  "wp": "latest"
+ },
+ "features": {
+  "networking": true
+ },
+ "login": true,
+ "steps": [
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "wordpress.org/plugins",
+    "slug": "woocommerce"
+   }
+  },
+  {
+   "step": "installPlugin",
+   "pluginData": {
+    "resource": "url",
+    "url": "https://panier-perdu-lime-seven.vercel.app/panier-perdu-woocommerce.zip"
+   }
+  },
+  {
+   "step": "runPHP",
+   "code": "<?php\nrequire '/wordpress/wp-load.php';\ndelete_transient('_wc_activation_redirect');\nupdate_option('woocommerce_onboarding_profile', array('skipped'=>true,'completed'=>true));\nupdate_option('woocommerce_task_list_hidden','yes');\nupdate_option('woocommerce_default_country','FR');\nupdate_option('woocommerce_currency','EUR');\nupdate_option('woocommerce_currency_pos','right_space');\nupdate_option('woocommerce_price_decimal_sep',',');\nupdate_option('woocommerce_price_thousand_sep',' ');\nupdate_option('woocommerce_coming_soon','no');\nupdate_option('woocommerce_cod_settings', array('enabled'=>'yes','title'=>'Paiement a la livraison','description'=>'Test','instructions'=>'','enable_for_methods'=>array(),'enable_for_virtual'=>'yes'));\nforeach (array(array('Bougie parfumee',24),array('Savon artisanal',9)) as $x) { $p=new WC_Product_Simple(); $p->set_name($x[0]); $p->set_regular_price((string)$x[1]); $p->set_status('publish'); $p->set_virtual(true); $p->save(); }\n"
+  }
+ ]
+}
