@@ -31,3 +31,19 @@ export async function enregistrerBoutique(formData: FormData) {
   await sb.from("boutiques").insert({ proprietaire: data.user.id, nom, url });
   revalidatePath("/compte");
 }
+
+export async function enregistrerPromo(formData: FormData) {
+  const actif = formData.get("actif") === "on";
+  const code = String(formData.get("code") ?? "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30);
+  const pct = Math.round(Number(formData.get("pourcentage")));
+  if (actif && (!code || !(pct >= 1 && pct <= 50))) return;
+
+  const sb = await supabaseServeur();
+  const { data } = await sb.auth.getUser();
+  if (!data.user) return;
+  await sb
+    .from("boutiques")
+    .update({ code_promo_actif: actif, code_promo: code || null, code_promo_pourcentage: pct >= 1 && pct <= 50 ? pct : null })
+    .eq("proprietaire", data.user.id);
+  revalidatePath("/compte");
+}

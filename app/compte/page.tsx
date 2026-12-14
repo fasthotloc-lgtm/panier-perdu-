@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { supabaseAdmin, supabaseConfigure, supabaseServeur } from "@/lib/supabase/serveur";
 import { euros } from "@/lib/estimation";
 import { SITE } from "@/lib/site";
-import { enregistrerBoutique } from "./actions";
+import { enregistrerBoutique, enregistrerPromo } from "./actions";
 import CopierCle from "@/components/CopierCle";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +26,7 @@ export default async function Compte() {
 
   const [{ data: abos }, { data: boutiques }] = await Promise.all([
     sb.from("abonnements").select("formule, statut, boutique_url").order("cree_le", { ascending: false }).limit(1),
-    sb.from("boutiques").select("id, nom, url, cle_connexion").limit(1),
+    sb.from("boutiques").select("id, nom, url, cle_connexion, code_promo_actif, code_promo, code_promo_pourcentage").limit(1),
   ]);
   const abo = abos?.[0];
   const boutique = boutiques?.[0];
@@ -135,6 +135,48 @@ export default async function Compte() {
               </p>
             </div>
           )}
+
+          <form action={enregistrerPromo} className="mt-8 rounded-md border-2 border-trait bg-carte p-5">
+            <h2 className="font-bold text-lg">Code promo dans la 2e relance</h2>
+            <p className="mt-1 text-[15px] text-gris leading-snug">
+              Facultatif. Sans code, la 2e relance est un simple rappel.
+            </p>
+            <label className="mt-4 flex items-center gap-3 text-[15px] font-semibold">
+              <input type="checkbox" name="actif" defaultChecked={boutique.code_promo_actif} className="h-6 w-6 accent-encre" />
+              Offrir une réduction
+            </label>
+            <div className="mt-3 flex gap-3">
+              <label className="block flex-1">
+                <span className="text-sm font-semibold">Code</span>
+                <input
+                  name="code"
+                  maxLength={30}
+                  defaultValue={boutique.code_promo ?? "RETOUR10"}
+                  autoCapitalize="characters"
+                  className="mt-1 block w-full min-h-12 rounded-md border-2 border-trait bg-papier px-3 font-mono uppercase outline-none focus:border-encre"
+                />
+              </label>
+              <label className="block w-28">
+                <span className="text-sm font-semibold">Réduction</span>
+                <span className="mt-1 flex min-h-12 items-center rounded-md border-2 border-trait bg-papier px-3 focus-within:border-encre">
+                  <input
+                    name="pourcentage"
+                    type="number"
+                    inputMode="numeric"
+                    min={1}
+                    max={50}
+                    defaultValue={boutique.code_promo_pourcentage ?? 10}
+                    className="w-full bg-transparent outline-none"
+                  />
+                  <span className="text-gris">%</span>
+                </span>
+              </label>
+            </div>
+            <p className="mt-3 text-sm text-gris leading-snug">
+              Crée aussi ce code dans WooCommerce (<strong>Marketing → Codes promo</strong>) : le lien de la relance l'appliquera tout seul.
+            </p>
+            <button className="mt-4 w-full min-h-12 rounded-md bg-encre px-5 font-bold text-papier">Enregistrer</button>
+          </form>
 
           <h2 className="mt-8 font-bold text-lg">Mise en route</h2>
           <ol className="mt-3 space-y-3 text-[15px]">
