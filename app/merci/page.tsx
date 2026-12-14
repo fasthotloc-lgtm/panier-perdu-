@@ -45,7 +45,7 @@ export default async function Merci({ searchParams }: { searchParams: Promise<{ 
       <p className="mt-4 text-lg leading-snug">Un reçu vient de partir à <strong>{email}</strong>.</p>
 
       <ol className="ticket mt-6 space-y-3 p-5 text-[15px] leading-snug">
-        <li><strong>1. Sous 48 heures</strong>, tu reçois par email le module à installer sur ta boutique, avec un guide pas à pas (5 minutes).</li>
+        <li><strong>1. Ouvre ton espace</strong> (bouton ci-dessous, connexion par email) : le module à installer sur ta boutique t'y attend, avec un guide pas à pas de 5 minutes. Tu préfères qu'on l'installe pour toi ? Réponds simplement au reçu.</li>
         <li><strong>2. Dès l'installation</strong>, tes deux relances partent toutes seules à chaque panier abandonné.</li>
         <li><strong>3. Ton compteur</strong> affiche, en euros, ce qu'elles t'ont rapporté.</li>
       </ol>
